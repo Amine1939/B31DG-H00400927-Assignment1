@@ -19,11 +19,11 @@
 #endif
 
 waveform_t waveform = {
-        .a_time = 1200,
-        .b_time = 100,
+        .a_time = 1200 * TIME_SCALE,
+        .b_time = 100 * TIME_SCALE,
         .c_pulses = 11,
-        .d_time = 4000,
-        .sync_time = 50,
+        .d_time = 4000 * TIME_SCALE,
+        .sync_time = 50 * TIME_SCALE,
 };
 
 static bool outputEnabled = false;
@@ -63,10 +63,8 @@ void waveform_run(void) {
 
     generateSync();
     generateData();
-    esp_rom_delay_us(waveform.b_time - 20);
-    esp_rom_delay_us(waveform.d_time);
-    //esp_rom_delay_us(waveform.b_time - 60);
-
+    esp_rom_delay_us((waveform.b_time + waveform.d_time) - 50); 
+    //esp_rom_delay_us(waveform.d_time);
 }
 
 static void generateSync(void) {
@@ -86,7 +84,7 @@ static void normalWaveform(void) {
     for (int n = 1; n <= waveform.c_pulses; n++)
     {
         unsigned int onTime =
-            (waveform.a_time + (n - 1) * 50 )* TIME_SCALE;
+            waveform.a_time + (n - 1) * waveform.sync_time;
 
         gpio_set_level(DATA_PIN, 1);
         esp_rom_delay_us(onTime);
@@ -102,7 +100,7 @@ static void reversedWaveform(void) {
     for (int n = waveform.c_pulses; n >= 1; n--)
     {
         unsigned int onTime =
-            (waveform.a_time + (n - 1) * 50 )* TIME_SCALE;
+            waveform.a_time + (n - 1) * waveform.sync_time;
 
         gpio_set_level(DATA_PIN, 1);
         esp_rom_delay_us(onTime);
