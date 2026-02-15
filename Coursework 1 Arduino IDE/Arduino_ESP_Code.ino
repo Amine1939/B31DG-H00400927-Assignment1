@@ -1,8 +1,4 @@
-  /*  B31DG - Assignment 1
-      Surname: Laghr
-  */
-
-  // Production and Debug timing mode definitions
+   // Production and Debug timing mode definitions
   #define PRODUCTION_MODE   // comment this out for DEBUG mode
 
   #ifdef PRODUCTION_MODE
@@ -131,4 +127,5 @@
       }
     }
   }
+
 
