@@ -18,11 +18,11 @@
   #define PB_SELECT   2  // Push button to select waveform
 
   // Timing parameters (us) — Laghr
-  #define A_TIME   (1200 * TIME_SCALE)   // a = L * 100 = 12 * 100
-  #define B_TIME   (100  * TIME_SCALE)   // b = a * 100 = 1 + 100
-  #define C_PULSES 11                    // c = g + 4 = 7 + 4
-  #define D_TIME   (4000 * TIME_SCALE)   // d = h * 500 = 8 * 500
-  #define SYNC_ON  (50   * TIME_SCALE)   // Specified pulse width (us)
+  #define A_TIME   (1200 * TIME_SCALE)   // a = L * 100 = 12 * 100 = 1200us
+  #define B_TIME   (100  * TIME_SCALE)   // b = a * 100 = 1 * 100 = 100us
+  #define C_PULSES 11                    // c = g + 4 = 7 + 4 = 11
+  #define D_TIME   (4000 * TIME_SCALE)   // d = h * 500 = 8 * 500 = 4000us
+  #define SYNC_ON  (50   * TIME_SCALE)   // Specified pulse width (50us)
 
   bool outputEnabled = false;  // Tracks if waveform output is enabled
   bool altWaveform = false;    // Tracks selected waveform type
@@ -131,3 +131,4 @@
       }
     }
   }
+
