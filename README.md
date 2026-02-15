@@ -8,7 +8,9 @@ Arduino IDE code: Coursework 1 Arduino IDE/
 
 VSCode ESP-IDF code: Coursework1/main/
 > main.c
+
 > waveformGen.c
+
 > waveformGen.h
 
 Thanks
