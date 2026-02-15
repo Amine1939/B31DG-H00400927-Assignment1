@@ -17,20 +17,20 @@
   #define TIME_SCALE 1000
 #endif
 
-// Global waveform timing parameters configuration
+// Global waveform timing parameters configuration (in microseconds)
 waveform_t waveform = {
-        .a_time = 1200 * TIME_SCALE,    // a = L * 100 = 12 * 100
-        .b_time = 100 * TIME_SCALE,     // b = a * 100 = 1 * 100
-        .c_pulses = 11,                 // c = g + 4 = 7 + 4
-        .d_time = 4000 * TIME_SCALE,    // d = h * 500 = 8 * 500
+        .a_time = 1200 * TIME_SCALE,    // a = L * 100 = 12 * 100 = 1200us
+        .b_time = 100 * TIME_SCALE,     // b = a * 100 = 1 * 100 = 100us
+        .c_pulses = 11,                 // c = g + 4 = 7 + 4 = 11
+        .d_time = 4000 * TIME_SCALE,    // d = h * 500 = 8 * 500 = 4000us
         .sync_time = 50 * TIME_SCALE,   // Specified pulse width (50us)
 };
 
 // Internal state variables
 static bool outputEnabled = false;  // Tracks if waveform output is enabled
 static bool altWaveform = false;    // Tracks selected waveform type
-static bool lastEnableBtn = false;  // Tracks previous enable button state
-static bool lastSelectBtn = false;  // Tracks previous select button state
+static bool lastEnableBtn = false;  // Stores previous enable button state
+static bool lastSelectBtn = false;  // Stores previous select button state
 
 // Private function declerations
 static void generateSync(void);     // Generate SYNC pulse
@@ -69,7 +69,7 @@ void waveform_run(void) {
 
     generateSync(); // Generate SYNC pulse
     generateData(); // Generate DATA waveform
-    esp_rom_delay_us((waveform.b_time + waveform.d_time));  // Idle gap (b + d)
+    esp_rom_delay_us((waveform.b_time + waveform.d_time));  // Pulse off-time + Idle time (b + d)
 }
 
 // Generate SYNC pylse function
@@ -79,7 +79,7 @@ static void generateSync(void) {
     gpio_set_level(SYNC_PIN, 0);  // Set SYNC pin to LOW
 }
 
-// Generate waveform type
+// Waveform type selection
 static void generateData(void) {
     if (!altWaveform)
         normalWaveform();
@@ -91,17 +91,17 @@ static void generateData(void) {
 static void normalWaveform(void) {
     for (int n = 1; n <= waveform.c_pulses; n++)  // Loop through pulses
     {   
-        // Calculate subsequent pulse ON times
+        // Calculate subsequent pulse on-times
         unsigned int onTime =
             waveform.a_time + (n - 1) * waveform.sync_time;
 
         gpio_set_level(DATA_PIN, 1);  // Set DATA to HIGH
-        esp_rom_delay_us(onTime);     // Hold HIGH for ON time duration 
+        esp_rom_delay_us(onTime);     // Hold HIGH for on-time duration 
 
         gpio_set_level(DATA_PIN, 0);  // Set DATA to LOW
 
         if (n < waveform.c_pulses) {  // If not final pulse
-            esp_rom_delay_us(waveform.b_time);  // Apply pulse OFF time
+            esp_rom_delay_us(waveform.b_time);  // Apply pulse off-time
         }
     }
 }
@@ -110,17 +110,17 @@ static void normalWaveform(void) {
 static void reversedWaveform(void) {
     for (int n = waveform.c_pulses; n >= 1; n--)  // Loop backwards
     {   
-        // Start with n = 11 for ON time calculation
+        // Start with n = 11 for on-time calculation
         unsigned int onTime =
             waveform.a_time + (n - 1) * waveform.sync_time;
 
         gpio_set_level(DATA_PIN, 1);  // Set DATA to HIGH
-        esp_rom_delay_us(onTime);     // Hold HIGH for ON time duration
+        esp_rom_delay_us(onTime);     // Hold HIGH for on-time duration
 
         gpio_set_level(DATA_PIN, 0);  // Set DATA to LOW
 
         if (n > 1) {  // If not final pulse
-            esp_rom_delay_us(waveform.b_time);  // Apply pulse OFF time
+            esp_rom_delay_us(waveform.b_time);  // Apply pulse off-time
         }
     }
 }
